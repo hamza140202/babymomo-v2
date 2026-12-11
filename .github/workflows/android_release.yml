@@ -131,7 +131,9 @@ jobs:
             adb install -r apk/app-release.apk
             adb shell pm grant com.momoai.babymomo android.permission.RECORD_AUDIO
             adb shell am start -W -n com.momoai.babymomo/.MainActivity
-            sleep 12
+            sleep 10
+            adb shell input tap $(adb shell wm size | sed 's/.*: //' | cut -dx -f1 | awk '{print int($1*0.5)}') $(adb shell wm size | sed 's/.*: //' | cut -dx -f2 | awk '{print int($1*0.52)}')
+            sleep 4
             mkdir -p shots
             adb exec-out screencap -p > shots/babymomo-home.png
             adb shell input tap $(adb shell wm size | sed 's/.*: //' | cut -dx -f1 | awk '{print int($1*0.44)}') $(adb shell wm size | sed 's/.*: //' | cut -dx -f2 | awk '{print int($1*0.94)}')
