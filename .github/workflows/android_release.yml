@@ -129,12 +129,13 @@ jobs:
           script: |
             set -e
             adb install -r apk/app-release.apk
+            adb shell pm grant com.momoai.babymomo android.permission.RECORD_AUDIO
             adb shell am start -W -n com.momoai.babymomo/.MainActivity
             sleep 12
             mkdir -p shots
             adb exec-out screencap -p > shots/babymomo-home.png
-            adb shell input swipe 540 1600 540 700 400
-            sleep 4
+            adb shell input tap $(adb shell wm size | sed 's/.*: //' | cut -dx -f1 | awk '{print int($1*0.44)}') $(adb shell wm size | sed 's/.*: //' | cut -dx -f2 | awk '{print int($1*0.94)}')
+            sleep 5
             adb exec-out screencap -p > shots/babymomo-second-screen.png
             adb shell pidof com.momoai.babymomo
             if adb logcat -d | grep -q "FATAL EXCEPTION"; then adb logcat -d | tail -60; exit 1; fi
