@@ -34,7 +34,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.x'
+          flutter-version: '3.47.1'
           channel: 'stable'
           cache: true
 
@@ -124,8 +124,36 @@ jobs:
           disable-animations: true
           script: |
             set -e
+            PKG=com.momoai.babymomo
             adb install -r apk/app-release.apk
-            adb shell am start -W -n com.momoai.babymomo/.MainActivity
-            sleep 8
-            adb shell pidof com.momoai.babymomo
+            adb shell am start -W -n $PKG/.MainActivity
+            sleep 12
+            mkdir -p shots
+            adb exec-out screencap -p > shots/babymomo-home.png
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
+            COORDS=$(python3 - <<'PYEOF'
+            import re, sys
+            try:
+                xml = open('/tmp/ui.xml').read()
+            except Exception:
+                sys.exit(0)
+            names = ['Chat','Settings','Profile','History','Notes','Gallery','Continue','Start','New chat']
+            for m in re.finditer(r'<node[^>]*text="([^"]+)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+                if m.group(1) in names:
+                    print((int(m.group(2)) + int(m.group(4))) // 2, (int(m.group(3)) + int(m.group(5))) // 2)
+                    break
+            PYEOF
+            )
+            if [ -n "$COORDS" ]; then adb shell input tap $COORDS; sleep 5; fi
+            adb exec-out screencap -p > shots/babymomo-second-screen.png
+            adb shell pidof $PKG
             if adb logcat -d | grep -q "FATAL EXCEPTION"; then adb logcat -d | tail -60; exit 1; fi
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: babymomo-screenshots
+          path: shots/
+          if-no-files-found: warn
