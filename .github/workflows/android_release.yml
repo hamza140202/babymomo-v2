@@ -44,6 +44,32 @@ jobs:
       - name: Generate Official Launcher Icons
         run: dart run flutter_launcher_icons
 
+      - name: Restore release signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.BABYMOMO_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.BABYMOMO_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.BABYMOMO_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.BABYMOMO_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::BABYMOMO_KEYSTORE_B64 is not set; refusing to build a release without the release key"
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/babymomo-release.jks"
+          {
+            echo "BABYMOMO_KEYSTORE_PATH=$RUNNER_TEMP/babymomo-release.jks"
+            echo "BABYMOMO_STORE_PASSWORD=$STORE_PASSWORD"
+            echo "BABYMOMO_KEY_ALIAS=$KEY_ALIAS"
+            echo "BABYMOMO_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Verify the signed APK
+        run: |
+          APK=$(ls build/app/outputs/flutter-apk/app-release.apk | head -1)
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$APK"
+          "$BT/aapt2" dump badging "$APK" | head -5
+
       - name: Build Android APK (Release)
         run: flutter build apk --release
 

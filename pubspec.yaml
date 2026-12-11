@@ -1,7 +1,7 @@
 name: babymomo
 description: "MOMO AI Framework - Babymomo Experience Layer"
 publish_to: 'none'
-version: 0.1.0
+version: 2.1.0+66
 
 environment:
   sdk: ^3.10.1

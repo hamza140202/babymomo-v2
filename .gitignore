@@ -34,3 +34,7 @@ render_icon.js
 # Local Architecture Blueprints (Not tracked in Git)
 docs/architecture/secure_cloudflare_worker_llm_blueprint.md
 
+# Signing material never belongs in the repo
+android/keystore.properties
+*.jks
+*.keystore

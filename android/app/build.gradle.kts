@@ -30,10 +30,19 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("babymomo_release.keystore")
-            storePassword = "babymomo2026"
-            keyAlias = "babymomo"
-            keyPassword = "babymomo2026"
+            // Signing material lives outside the repo: set the env vars (CI secrets)
+            // or put the values in android/keystore.properties, which is gitignored.
+            val propsFile = rootProject.file("keystore.properties")
+            val props = java.util.Properties().apply {
+                if (propsFile.exists()) propsFile.inputStream().use { load(it) }
+            }
+            fun setting(key: String, env: String): String = System.getenv(env)
+                ?: props.getProperty(key)
+                ?: error("Release signing needs $env or $key in android/keystore.properties")
+            storeFile = file(setting("storeFile", "BABYMOMO_KEYSTORE_PATH"))
+            storePassword = setting("storePassword", "BABYMOMO_STORE_PASSWORD")
+            keyAlias = setting("keyAlias", "BABYMOMO_KEY_ALIAS")
+            keyPassword = setting("keyPassword", "BABYMOMO_KEY_PASSWORD")
         }
     }
 
