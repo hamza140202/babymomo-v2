@@ -113,10 +113,7 @@ jobs:
           name: babymomo-v2-android-builds
           path: apk
 
-      - name: Reset adb before the emulator starts
-        run: |
-          ADB="${ANDROID_HOME:-/usr/local/lib/android/sdk}/platform-tools/adb"
-          "$ADB" kill-server || true
+"$ADB" kill-server || true
           "$ADB" start-server || true
           "$ADB" devices || true
 
