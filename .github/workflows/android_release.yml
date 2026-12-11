@@ -41,9 +41,6 @@ jobs:
       - name: Install Dependencies
         run: flutter pub get
 
-      - name: Generate Official Launcher Icons
-        run: dart run flutter_launcher_icons
-
       - name: Restore release signing key
         env:
           KEYSTORE_B64: ${{ secrets.BABYMOMO_KEYSTORE_B64 }}
