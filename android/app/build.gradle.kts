@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -33,7 +35,7 @@ android {
             // Signing material lives outside the repo: set the env vars (CI secrets)
             // or put the values in android/keystore.properties, which is gitignored.
             val propsFile = rootProject.file("keystore.properties")
-            val props = java.util.Properties().apply {
+            val props = Properties().apply {
                 if (propsFile.exists()) propsFile.inputStream().use { load(it) }
             }
             fun setting(key: String, env: String): String = System.getenv(env)
