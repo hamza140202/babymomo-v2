@@ -129,13 +129,14 @@ jobs:
           script: |
             set -e
             adb install -r apk/app-release.apk
-            adb shell pm grant com.momoai.babymomo android.permission.RECORD_AUDIO
+            # grant every runtime permission the app declares, so no permission
+            # dialog covers the first screen
+            for p in $(adb shell dumpsys package com.momoai.babymomo | grep -o 'android\.permission\.[A-Z_]*' | sort -u); do
+              adb shell pm grant com.momoai.babymomo "$p" 2>/dev/null || true
+            done
             adb shell am start -W -n com.momoai.babymomo/.MainActivity
-            sleep 10
+            sleep 12
             mkdir -p shots
-            # dismiss the mic permission dialog if it is up: "WHILE USING THE APP"
-            adb shell input tap 160 335 || true
-            sleep 4
             adb wait-for-device || true
             adb exec-out screencap -p > shots/babymomo-home.png
             # bottom nav, Chat tab
