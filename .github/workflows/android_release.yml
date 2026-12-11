@@ -131,9 +131,7 @@ jobs:
             adb install -r apk/app-release.apk
             # grant every runtime permission the app declares, so no permission
             # dialog covers the first screen
-            for p in $(adb shell dumpsys package com.momoai.babymomo | grep -o 'android\.permission\.[A-Z_]*' | sort -u); do
-              adb shell pm grant com.momoai.babymomo "$p" 2>/dev/null || true
-            done
+            for p in $(adb shell dumpsys package com.momoai.babymomo | grep -o 'android\.permission\.[A-Z_]*' | sort -u); do adb shell pm grant com.momoai.babymomo "$p" 2>/dev/null || true; done
             adb shell am start -W -n com.momoai.babymomo/.MainActivity
             sleep 12
             mkdir -p shots
